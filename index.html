@@ -1,0 +1,739 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<title>Something For You ❤️</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #080509;
+    color: #f8e5ed;
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+}
+
+button, input {
+    font: inherit;
+}
+
+.screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 18px;
+}
+
+/* PASSWORD SCREEN */
+
+#lockScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background:
+        radial-gradient(
+            ellipse at center,
+            #25121f 0%,
+            #100910 45%,
+            #080509 100%
+        );
+    transition: opacity 1.2s ease, visibility 1.2s ease;
+    overflow-y: auto;
+}
+
+#lockScreen.unlocked {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.lock-content {
+    width: 100%;
+    max-width: 390px;
+    text-align: center;
+    animation: appear 1.5s ease;
+}
+
+.heart {
+    font-size: 43px;
+    color: #e9a8c5;
+    margin-bottom: 25px;
+    animation: heartbeat 2s infinite;
+}
+
+.lock-content h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 7vw, 42px);
+    font-weight: 400;
+    font-style: italic;
+    margin-bottom: 14px;
+}
+
+.subtitle {
+    color: #bda2b2;
+    font-size: clamp(16px, 4vw, 19px);
+    letter-spacing: 1px;
+    margin-bottom: 38px;
+}
+
+.password-label {
+    display: block;
+    color: #d7b7c8;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.password-input {
+    width: 100%;
+    background: rgba(255,255,255,.035);
+    border: 1px solid #70445e;
+    outline: none;
+    border-radius: 12px;
+    padding: 16px;
+    color: white;
+    text-align: center;
+    font-size: 22px;
+    letter-spacing: 8px;
+    transition: .3s;
+}
+
+.password-input:focus {
+    border-color: #e4a8c6;
+    box-shadow: 0 0 20px #d879a522;
+}
+
+.unlock-button {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    background: linear-gradient(135deg, #a94f79, #713653);
+    color: white;
+    font-size: 19px;
+    cursor: pointer;
+    transition: .3s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.unlock-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px #a94f7944;
+}
+
+#error {
+    color: #ff9eae;
+    margin-top: 15px;
+    font-size: 16px;
+    min-height: 22px;
+}
+
+.lock-footer {
+    margin-top: 42px;
+    color: #806a79;
+    font-size: 15px;
+    font-style: italic;
+}
+
+/* MAIN EXPERIENCE */
+
+#mainScreen {
+    display: none;
+    opacity: 0;
+    padding: 55px 18px 35px;
+    flex-direction: column;
+    background:
+        radial-gradient(
+            ellipse at 50% 35%,
+            #281422 0%,
+            #100a11 50%,
+            #080509 100%
+        );
+}
+
+#mainScreen.show {
+    display: flex;
+    animation: reveal 2s ease forwards;
+}
+
+.intro {
+    text-align: center;
+    margin-bottom: 30px;
+    width: 100%;
+}
+
+.intro p {
+    color: #c49caf;
+    font-size: clamp(14px, 3.5vw, 17px);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.intro h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(25px, 6vw, 42px);
+    font-weight: 400;
+    font-style: italic;
+}
+
+/* PORTRAIT */
+
+.portrait-frame {
+    width: min(100%, 720px);
+    margin: 0 auto;
+    position: relative;
+    animation: portraitAppear 2s ease;
+}
+
+.portrait-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 70vh;
+    max-height: 70dvh;
+    object-fit: contain;
+    filter: drop-shadow(0 0 28px #d58bad33);
+}
+
+.portrait-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 40px #080509;
+}
+
+/* MESSAGE */
+
+.message {
+    text-align: center;
+    margin-top: 35px;
+    animation: appear 2s ease;
+    padding: 0 8px;
+}
+
+.message h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: clamp(34px, 8vw, 58px);
+    color: #f7d6e6;
+    text-shadow: 0 0 25px #e88db533;
+}
+
+.message h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: clamp(23px, 5vw, 36px);
+    color: #dba6bd;
+    margin-top: 8px;
+}
+
+.message p {
+    color: #a98a9b;
+    font-size: 17px;
+    margin-top: 15px;
+    letter-spacing: 2px;
+}
+
+/* MUSIC PLAYER */
+
+.music-player {
+    margin-top: 38px;
+    width: min(100%, 340px);
+    border: 1px solid #563348;
+    border-radius: 18px;
+    background: #1b101b;
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.music-button {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 50%;
+    border: none;
+    background: #a9547e;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.music-info {
+    flex: 1;
+    text-align: left;
+    min-width: 0;
+}
+
+.music-info strong {
+    display: block;
+    color: #f4d7e5;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.music-info span {
+    display: block;
+    color: #aa8b9e;
+    font-size: 14px;
+    margin-top: 3px;
+}
+
+.volume {
+    width: 65px;
+    accent-color: #d88ab0;
+    cursor: pointer;
+}
+
+.closing {
+    color: #755b6b;
+    font-size: 15px;
+    margin-top: 35px;
+    font-style: italic;
+    text-align: center;
+    padding-bottom: 10px;
+}
+
+/* ANIMATIONS */
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes portraitAppear {
+    from {
+        opacity: 0;
+        transform: scale(.94);
+        filter: blur(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes heartbeat {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.13);
+    }
+}
+
+/* MOBILE OPTIMIZATION */
+
+@media (max-width: 500px) {
+
+    .screen {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    #lockScreen .lock-content {
+        max-width: 360px;
+    }
+
+    .heart {
+        margin-bottom: 20px;
+    }
+
+    .subtitle {
+        margin-bottom: 30px;
+    }
+
+    .lock-footer {
+        margin-top: 32px;
+    }
+
+    #mainScreen {
+        padding-top: 35px;
+        padding-bottom: 25px;
+    }
+
+    .intro {
+        margin-bottom: 24px;
+    }
+
+    .portrait-frame img {
+        max-height: 70vh;
+        max-height: 70dvh;
+    }
+
+    .message {
+        margin-top: 28px;
+    }
+
+    .music-player {
+        margin-top: 28px;
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .volume {
+        width: 55px;
+    }
+
+    .closing {
+        margin-top: 28px;
+    }
+}
+
+/* EXTRA SMALL PHONES */
+
+@media (max-width: 360px) {
+
+    .screen {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .password-input {
+        font-size: 20px;
+        letter-spacing: 6px;
+    }
+
+    .music-player {
+        gap: 9px;
+        padding: 12px;
+    }
+
+    .music-info strong {
+        font-size: 15px;
+    }
+
+    .music-info span {
+        font-size: 12px;
+    }
+
+    .volume {
+        width: 45px;
+    }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- PASSWORD SCREEN -->
+
+<section id="lockScreen" class="screen">
+
+    <div class="lock-content">
+
+        <div class="heart">♡</div>
+
+        <h1>For Someone Special</h1>
+
+        <p class="subtitle">
+            A little something from my heart...
+        </p>
+
+        <form id="passwordForm">
+
+            <label class="password-label" for="password">
+                Enter the secret password
+            </label>
+
+            <input
+                id="password"
+                class="password-input"
+                type="password"
+                placeholder="••••"
+                maxlength="20"
+                autocomplete="off"
+                required
+            >
+
+            <button class="unlock-button" type="submit">
+                Unlock my surprise ♡
+            </button>
+
+        </form>
+
+        <div id="error" aria-live="polite"></div>
+
+        <div class="lock-footer">
+            Some things are worth opening...
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- SURPRISE SCREEN -->
+
+<main id="mainScreen" class="screen">
+
+    <div class="intro">
+        <p>A little something for you</p>
+        <h2>Made with all my heart</h2>
+    </div>
+
+    <div class="portrait-frame">
+
+        <img
+            src="portrait.png"
+            alt="A portrait made entirely of words"
+        >
+
+    </div>
+
+    <div class="message">
+
+        <h1>I love you.</h1>
+
+        <h2>And I'm truly sorry.</h2>
+
+        <p>With all my heart ♡</p>
+
+    </div>
+
+    <!-- MUSIC PLAYER -->
+
+    <div class="music-player">
+
+        <button
+            id="musicButton"
+            class="music-button"
+            aria-label="Pause music"
+            type="button"
+        >Ⅱ</button>
+
+        <div class="music-info">
+            <strong>A song for you</strong>
+            <span id="musicStatus">Playing something special...</span>
+        </div>
+
+        <input
+            id="volume"
+            class="volume"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value="0.7"
+            aria-label="Volume"
+        >
+
+    </div>
+
+    <p class="closing">
+        I hope this makes you smile. ❤️
+    </p>
+
+</main>
+
+
+<!-- AUDIO FILE -->
+
+<audio id="song" src="song.mp3" preload="auto" loop></audio>
+
+
+<script>
+
+// PASSWORD
+
+const SECRET_PASSWORD = "1927";
+
+const lockScreen = document.getElementById("lockScreen");
+const mainScreen = document.getElementById("mainScreen");
+const passwordForm = document.getElementById("passwordForm");
+const passwordInput = document.getElementById("password");
+const error = document.getElementById("error");
+
+const song = document.getElementById("song");
+const musicButton = document.getElementById("musicButton");
+const musicStatus = document.getElementById("musicStatus");
+const volume = document.getElementById("volume");
+
+let unlocked = false;
+
+
+// UNLOCK EXPERIENCE
+
+passwordForm.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    if (unlocked) return;
+
+    const enteredPassword = passwordInput.value;
+
+    if (enteredPassword !== SECRET_PASSWORD) {
+
+        error.textContent = "That's not quite right. Try again ❤️";
+
+        passwordInput.value = "";
+        passwordInput.focus();
+
+        return;
+    }
+
+    unlocked = true;
+
+    error.textContent = "";
+
+    // Start music after user's interaction
+
+    song.volume = Number(volume.value);
+    song.currentTime = 0;
+
+    try {
+
+        await song.play();
+
+        musicButton.textContent = "Ⅱ";
+        musicButton.setAttribute("aria-label", "Pause music");
+
+        musicStatus.textContent =
+            "Playing something special...";
+
+    } catch (err) {
+
+        musicButton.textContent = "▶";
+        musicButton.setAttribute("aria-label", "Play music");
+
+        musicStatus.textContent =
+            "Tap play to start the music ❤️";
+
+    }
+
+    // Reveal the surprise
+
+    lockScreen.classList.add("unlocked");
+
+    setTimeout(() => {
+
+        lockScreen.style.display = "none";
+
+        mainScreen.classList.add("show");
+
+    }, 1100);
+
+});
+
+
+// MUSIC CONTROLS
+
+musicButton.addEventListener("click", async () => {
+
+    if (song.paused) {
+
+        try {
+
+            await song.play();
+
+            musicButton.textContent = "Ⅱ";
+
+            musicButton.setAttribute("aria-label", "Pause music");
+
+            musicStatus.textContent =
+                "Playing something special...";
+
+        } catch (err) {
+
+            musicStatus.textContent =
+                "Unable to play the music.";
+
+        }
+
+    } else {
+
+        song.pause();
+
+        musicButton.textContent = "▶";
+
+        musicButton.setAttribute("aria-label", "Play music");
+
+        musicStatus.textContent = "Paused";
+
+    }
+
+});
+
+
+// VOLUME CONTROL
+
+volume.addEventListener("input", function() {
+
+    song.volume = Number(this.value);
+
+});
+
+
+// AUDIO EVENTS
+
+song.addEventListener("ended", () => {
+
+    musicStatus.textContent = "Song finished";
+
+});
+
+song.addEventListener("error", () => {
+
+    musicStatus.textContent = "Check that song.mp3 exists.";
+
+});
+
+</script>
+
+</body>
+</html>
